@@ -31,81 +31,74 @@ public class UtilisateurService {
         String role = payload.get("role").toString().toUpperCase();
         Utilisateur utilisateur;
 
+        if (role.equals("ADMINISTRATEUR") && repository.findByRole(Role.ADMINISTRATEUR).size() > 0) {
+            throw new RuntimeException("❌ Un administrateur existe déjà dans le système.");
+        }
+
         switch (role) {
-            case "CHAUFFEUR" -> {
-                Chauffeur chauffeur = objectMapper.convertValue(payload, Chauffeur.class);
-                chauffeur.setDateExpirationPermis(LocalDate.parse(payload.get("dateExpirationPermis").toString()));
-                utilisateur = chauffeur;
-            }
-            case "PERSONNEL" -> {
-                Personnel personnel = objectMapper.convertValue(payload, Personnel.class);
-                utilisateur = personnel;
-            }
-            case "ADMINISTRATEUR" -> utilisateur = objectMapper.convertValue(payload, Administrateur.class);
+            case "CHAUFFEUR" -> utilisateur = objectMapper.convertValue(payload, Chauffeur.class);
             case "RESPONSABLE" -> utilisateur = objectMapper.convertValue(payload, Responsable.class);
-            default -> throw new RuntimeException("❌ Rôle non reconnu : " + role);
+            case "PERSONNEL" -> utilisateur = objectMapper.convertValue(payload, Personnel.class);
+            case "ADMINISTRATEUR" -> utilisateur = objectMapper.convertValue(payload, Administrateur.class);
+            default -> throw new RuntimeException("Rôle non reconnu : " + role);
         }
 
-        // Vérification doublons
-        if (repository.findByLogin(utilisateur.getLogin()).isPresent()) {
-            throw new RuntimeException("🔒 Un utilisateur avec ce login existe déjà.");
-        }
+        repository.findByLogin(utilisateur.getLogin()).ifPresent(u -> {
+            throw new RuntimeException("🔐 Ce login est déjà utilisé.");
+        });
 
-        if (repository.findByNumTel(utilisateur.getNumTel()).isPresent()) {
-            throw new RuntimeException("📞 Un utilisateur avec ce numéro de téléphone existe déjà.");
-        }
+        repository.findByNumTel(utilisateur.getNumTel()).ifPresent(u -> {
+            throw new RuntimeException("📞 Ce numéro est déjà utilisé.");
+        });
 
-        utilisateur.setMotDePasse(passwordEncoder.encode(utilisateur.getMotDePasse()));
+        if (payload.containsKey("motDePasse") && payload.get("motDePasse") != null) {
+            utilisateur.setMotDePasse(passwordEncoder.encode(payload.get("motDePasse").toString()));
+            utilisateur.setInscriptionComplete(true);
+        } else {
+            utilisateur.setInscriptionComplete(false); // utilisateur devra faire son inscription après
+        }
+        
+        
+
         return repository.save(utilisateur);
     }
 
-   public Utilisateur updateUtilisateur(Long id, Map<String, Object> payload) {
-    Utilisateur existing = getById(id); // assure l'existence
+    public Utilisateur updateUtilisateur(Long id, Map<String, Object> payload) {
+        Utilisateur existing = getById(id);
 
-    // Mise à jour des champs de base
-    existing.setNom(payload.get("nom").toString());
-    existing.setPrenom(payload.get("prenom").toString());
-    existing.setLogin(payload.get("login").toString());
-    existing.setMotDePasse(passwordEncoder.encode(payload.get("motDePasse").toString()));
-    existing.setNumTel(payload.get("numTel").toString());
-    existing.setRole(Role.valueOf(payload.get("role").toString().toUpperCase()));
+        existing.setNom(payload.get("nom").toString());
+        existing.setPrenom(payload.get("prenom").toString());
+        existing.setLogin(payload.get("login").toString());
+        existing.setMotDePasse(passwordEncoder.encode(payload.get("motDePasse").toString()));
+        existing.setNumTel(payload.get("numTel").toString());
+        existing.setRole(Role.valueOf(payload.get("role").toString().toUpperCase()));
 
-    // Mise à jour spécifique selon le rôle
-    switch (existing.getRole()) {
-        case CHAUFFEUR -> {
-            Chauffeur chauffeur = (Chauffeur) existing;
-            chauffeur.setNmu(payload.get("nmu").toString());
-            chauffeur.setNumeroPermis(payload.get("numeroPermis").toString());
-            chauffeur.setDateExpirationPermis(LocalDate.parse(payload.get("dateExpirationPermis").toString()));
+        switch (existing.getRole()) {
+            case CHAUFFEUR -> {
+                Chauffeur chauffeur = (Chauffeur) existing;
+                chauffeur.setNmu(payload.get("nmu").toString());
+                chauffeur.setNumeroPermis(payload.get("numeroPermis").toString());
+                chauffeur.setDateExpirationPermis(LocalDate.parse(payload.get("dateExpirationPermis").toString()));
+            }
+            case PERSONNEL -> {
+                Personnel personnel = (Personnel) existing;
+                personnel.setTypePersonnel(TypePersonnel.valueOf(payload.get("typePersonnel").toString().toUpperCase()));
+            }
         }
-        case PERSONNEL -> {
-            Personnel personnel = (Personnel) existing;
-            personnel.setTypePersonnel(TypePersonnel.valueOf(payload.get("typePersonnel").toString().toUpperCase()));
-        }
-        // ADMINISTRATEUR et RESPONSABLE → rien à ajouter
-    }
 
-    return repository.save(existing);
-}
-
-
-    public List<Utilisateur> getAll() {
-        return repository.findAll();
+        return repository.save(existing);
     }
 
     public Utilisateur getById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
     }
 
     public Utilisateur getByLogin(String login) {
-        return repository.findByLogin(login)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable par login"));
+        return repository.findByLogin(login).orElseThrow(() -> new RuntimeException("Utilisateur introuvable par login"));
     }
 
     public Utilisateur getByNumTel(String numTel) {
-        return repository.findByNumTel(numTel)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable par numéro"));
+        return repository.findByNumTel(numTel).orElseThrow(() -> new RuntimeException("Utilisateur introuvable par numéro"));
     }
 
     public List<Utilisateur> getByRole(Role role) {
@@ -118,6 +111,10 @@ public class UtilisateurService {
 
     public List<Utilisateur> getByPrenom(String prenom) {
         return repository.findByPrenom(prenom);
+    }
+
+    public List<Utilisateur> getAll() {
+        return repository.findAll();
     }
 
     public void delete(Long id) {

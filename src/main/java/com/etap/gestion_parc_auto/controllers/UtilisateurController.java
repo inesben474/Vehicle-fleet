@@ -28,22 +28,35 @@ public class UtilisateurController {
 
     // ✅ Ajouter un utilisateur selon le rôle
     @PostMapping
-    public ResponseEntity<Utilisateur> create(@RequestBody Map<String, Object> payload) {
-        return ResponseEntity.ok(service.createUtilisateurFromRole(payload));
+    public ResponseEntity<Map<String, Object>> create(@RequestBody Map<String, Object> payload) {
+        Utilisateur utilisateur = service.createUtilisateurFromRole(payload);
+        return ResponseEntity.ok(Map.of(
+            "message", "✅ Utilisateur ajouté avec succès",
+            "utilisateur", utilisateur
+        ));
     }
+    
 
     // ✅ Modifier un utilisateur (y compris changer de rôle)
     @PutMapping("/{id}")
-    public ResponseEntity<Utilisateur> update(@PathVariable Long id, @RequestBody Map<String, Object> payload) {
-        return ResponseEntity.ok(service.updateUtilisateur(id, payload));
+    public ResponseEntity<Map<String, Object>> update(@PathVariable Long id, @RequestBody Map<String, Object> payload) {
+        Utilisateur updated = service.updateUtilisateur(id, payload);
+        return ResponseEntity.ok(Map.of(
+            "message", "✅ Utilisateur mis à jour avec succès",
+            "utilisateur", updated
+        ));
     }
+    
 
     // ✅ Supprimer un utilisateur
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, String>> delete(@PathVariable Long id) {
         service.delete(id);
-        return ResponseEntity.ok(Map.of("message", "✅ Utilisateur avec ID " + id + " supprimé avec succès"));
+        return ResponseEntity.ok(Map.of(
+            "message", "🗑️ Utilisateur supprimé avec succès"
+        ));
     }
+    
 
     // ✅ Récupérer tous les utilisateurs
     @GetMapping

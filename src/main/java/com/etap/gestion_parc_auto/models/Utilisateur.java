@@ -39,16 +39,17 @@ public abstract class Utilisateur {
     @NotBlank(message = "Le login (email) est obligatoire")
     @Email(message = "Le login doit être un email valide")
     private String login;
-    
+
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @NotBlank(message = "Le mot de passe est obligatoire")
     private String motDePasse;
 
     @Column(unique = true)
     @NotBlank(message = "Le numéro de téléphone est obligatoire")
     private String numTel;
-    
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    @Column(name = "inscription_complete")
+    private boolean inscriptionComplete = false;
 }
