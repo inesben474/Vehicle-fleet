@@ -20,9 +20,16 @@ public class ChauffeurService {
 
 
     public Chauffeur create(Chauffeur chauffeur) {
-        chauffeur.setMotDePasse(passwordEncoder.encode(chauffeur.getMotDePasse()));
+        if (chauffeur.getMotDePasse() != null && !chauffeur.getMotDePasse().isBlank()) {
+            chauffeur.setMotDePasse(passwordEncoder.encode(chauffeur.getMotDePasse()));
+            chauffeur.setInscriptionComplete(true);
+        } else {
+            chauffeur.setMotDePasse(null);
+            chauffeur.setInscriptionComplete(false);
+        }
         return repository.save(chauffeur);
     }
+    
 
     public List<Chauffeur> getAll() {
         return repository.findAll();

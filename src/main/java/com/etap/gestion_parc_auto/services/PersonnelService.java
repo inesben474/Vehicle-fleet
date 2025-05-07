@@ -19,9 +19,16 @@ public class PersonnelService {
     private final PasswordEncoder passwordEncoder;
 
     public Personnel create(Personnel personnel) {
-        personnel.setMotDePasse(passwordEncoder.encode(personnel.getMotDePasse()));
+        if (personnel.getMotDePasse() != null && !personnel.getMotDePasse().isBlank()) {
+            personnel.setMotDePasse(passwordEncoder.encode(personnel.getMotDePasse()));
+            personnel.setInscriptionComplete(true);
+        } else {
+            personnel.setMotDePasse(null);
+            personnel.setInscriptionComplete(false);
+        }
         return repository.save(personnel);
     }
+    
 
     public List<Personnel> getAll() {
         return repository.findAll();
@@ -40,6 +47,11 @@ public class PersonnelService {
     public Personnel getByNumTel(String numTel) {
         return repository.findByNumTel(numTel)
                 .orElseThrow(() -> new RuntimeException("Personnel introuvable par numéro"));
+    }
+
+        public Personnel getByNmu(String nmu) {
+        return repository.findByNmu(nmu)
+                .orElseThrow(() -> new RuntimeException("Personnel introuvable avec ce NMU"));
     }
 
     public List<Personnel> getByTypePersonnel(TypePersonnel type) {

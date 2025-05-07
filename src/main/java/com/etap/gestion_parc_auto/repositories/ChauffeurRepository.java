@@ -16,4 +16,9 @@ public interface ChauffeurRepository extends JpaRepository<Chauffeur, Long> {
     Optional<Chauffeur> findByNmu(String nmu);
     Optional<Chauffeur> findByNumeroPermis(String numeroPermis);
     List<Chauffeur> findByDateExpirationPermis(LocalDate dateExpirationPermis);
+    // ✅ Chauffeurs dont le permis expire bientôt (dans les 15 jours)
+     List<Chauffeur> findByDateExpirationPermisBetween(LocalDate start, LocalDate end);
+
+    // ✅ Chauffeurs dont le permis est déjà expiré
+    List<Chauffeur> findByDateExpirationPermisBefore(LocalDate date);
 }

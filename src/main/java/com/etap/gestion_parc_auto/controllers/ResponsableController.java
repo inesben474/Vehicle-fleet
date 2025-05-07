@@ -46,8 +46,13 @@ public class ResponsableController {
     }
 
     @GetMapping("/numTel/{numTel}")
-    public ResponseEntity<Responsable> getByNumTel(@PathVariable String numTel) {
+    public ResponseEntity<Responsable> getByNumTel(@PathVariable String numTel) { // ✅ corrigé : Long
         return ResponseEntity.ok(service.getByNumTel(numTel));
+    }
+
+    @GetMapping("/nmu/{nmu}")
+    public ResponseEntity<Responsable> getByNmu(@PathVariable String nmu) {
+        return ResponseEntity.ok(service.getByNmu(nmu));
     }
 
     @PutMapping("/{id}")

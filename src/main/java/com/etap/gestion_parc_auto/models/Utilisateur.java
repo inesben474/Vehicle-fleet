@@ -2,6 +2,8 @@ package com.etap.gestion_parc_auto.models;
 
 import com.etap.gestion_parc_auto.models.enums.Role;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -17,6 +19,19 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+
+
+@JsonTypeInfo(
+  use = JsonTypeInfo.Id.NAME,
+  include = JsonTypeInfo.As.PROPERTY,
+  property = "type"
+)
+@JsonSubTypes({
+  @JsonSubTypes.Type(value = Chauffeur.class, name = "CHAUFFEUR"),
+  @JsonSubTypes.Type(value = Personnel.class, name = "PERSONNEL"),
+  @JsonSubTypes.Type(value = Responsable.class, name = "RESPONSABLE"),
+  @JsonSubTypes.Type(value = Administrateur.class, name = "ADMINISTRATEUR")
+})
 
 @Entity
 @Data
@@ -41,6 +56,7 @@ public abstract class Utilisateur {
     private String login;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(nullable = true) // 👈 ajoute ceci
     private String motDePasse;
 
     @Column(unique = true)

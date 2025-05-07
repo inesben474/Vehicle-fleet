@@ -56,6 +56,11 @@ public class PersonnelController {
         return ResponseEntity.ok(service.getByTypePersonnel(typePersonnel));
     }
 
+    @GetMapping("/nmu/{nmu}")
+    public ResponseEntity<Personnel> getByNmu(@PathVariable String nmu) {
+        return ResponseEntity.ok(service.getByNmu(nmu));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Personnel> update(@PathVariable Long id, @Valid @RequestBody Personnel personnel) {
         return ResponseEntity.ok(service.update(id, personnel));

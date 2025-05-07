@@ -20,6 +20,7 @@ import com.etap.gestion_parc_auto.models.enums.Role;
 import com.etap.gestion_parc_auto.repositories.UtilisateurRepository;
 import com.etap.gestion_parc_auto.security.JwtUtils;
 import com.etap.gestion_parc_auto.security.UserDetailsImpl;
+import com.etap.gestion_parc_auto.services.UtilisateurService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,6 +33,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
+    private final UtilisateurService utilisateurService;
 
     // ✅ Inscription (signup)
     @PostMapping("/signup")
@@ -69,4 +71,20 @@ public class AuthController {
 
         return ResponseEntity.ok(new JwtResponse(token, utilisateur.getLogin(), utilisateur.getRole()));
     }
+
+        @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, String>> forgotPassword(@RequestBody Map<String, String> body) {
+        String login = body.get("login");
+        utilisateurService.envoyerLienResetMotDePasse(login); // simulate
+        return ResponseEntity.ok(Map.of("message", "📩 Lien de réinitialisation envoyé si l'email existe."));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, String>> resetPassword(@RequestBody Map<String, String> body) {
+        String login = body.get("login");
+        String nouveauMotDePasse = body.get("nouveauMotDePasse");
+        utilisateurService.reinitialiserMotDePasse(login, nouveauMotDePasse);
+        return ResponseEntity.ok(Map.of("message", "🔐 Mot de passe réinitialisé avec succès."));
+    }
+
 }

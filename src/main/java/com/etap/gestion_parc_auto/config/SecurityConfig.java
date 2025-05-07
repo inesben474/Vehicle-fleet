@@ -30,20 +30,15 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-            .requestMatchers(
-                "/api/auth/**",
-                "/api/utilisateurs",       // Pour POST
-                "/api/utilisateurs/**"     // Pour GET, PUT, DELETE
-            ).permitAll()
-            .anyRequest().authenticated()
-        )
-        
+                .anyRequest().permitAll()
+            )
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
+    
         return http.build();
     }
+    
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
